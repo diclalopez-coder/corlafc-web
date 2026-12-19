@@ -1,4 +1,72 @@
 (() => {
+  const nav = document.querySelector('.masthead');
+  const toggle = nav.querySelector('.toggle');
+  const editions = nav.querySelector('.editions');
+  const mobile = window.matchMedia('(max-width: 1000px)');
+
+  function closeMenus() {
+    toggle.setAttribute('aria-expanded', 'false');
+    editions.open = false;
+  }
+
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') closeMenus();
+    else toggle.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target) || event.target.closest('a')) closeMenus();
+  });
+  document.addEventListener('focusin', event => {
+    if (!nav.contains(event.target)) closeMenus();
+    else if (!editions.contains(event.target)) editions.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (editions.open) {
+      editions.open = false;
+      editions.querySelector('summary').focus();
+    } else if (toggle.getAttribute('aria-expanded') === 'true') {
+      closeMenus();
+      toggle.focus();
+    }
+  });
+  mobile.addEventListener('change', closeMenus);
+  window.addEventListener('pageshow', closeMenus);
+
+  const sections = Array.from(nav.querySelectorAll('#links > a, .masthead > .button'), link => ({
+    link, target: document.querySelector(link.hash)
+  })).sort((a, b) => a.target.offsetTop - b.target.offsetTop);
+  function markSection() {
+    const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+    const current = atBottom ? '#contacto' : sections.filter(({target}) =>
+      target.getBoundingClientRect().top <= nav.offsetHeight + 40
+    ).at(-1)?.link.hash;
+    for (const {link} of sections) {
+      if (link.hash === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll', markSection, { passive: true });
+  markSection();
+
+  // Medianoche del primer día en República Dominicana (UTC-4).
+  const start = Date.parse('2027-06-17T00:00:00-04:00');
+  const countdown = document.querySelector('.countdown');
+  const digits = countdown.querySelectorAll('b');
+  function updateTime() {
+    const seconds = Math.ceil((start - Date.now()) / 1000);
+    countdown.hidden = seconds <= 0;
+    if (countdown.hidden) return;
+    const values = [seconds / 86400, seconds / 3600 % 24, seconds / 60 % 60, seconds % 60];
+    digits.forEach((digit, index) => {
+      const value = String(Math.floor(values[index])).padStart(2, '0');
+      if (digit.textContent !== value) digit.textContent = value;
+    });
+    setTimeout(updateTime, 1000);
+  }
+  updateTime();
+
   const form = document.querySelector('#program-form');
   const send = form.querySelector('button');
   const status = document.querySelector('#status');
@@ -20,12 +88,12 @@
       const response = await fetch('/api/formulario-2027', { signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error();
       const settings = await response.json();
+      if (settings.mode === 'email') return;
       if (settings.mode === 'forms') {
         const link = document.createElement('a');
         link.href = settings.url;
-        link.className = 'cta';
+        link.className = 'button navy';
         link.textContent = 'Abrir formulario de Microsoft Forms';
-        document.querySelector('.event-info .cta').href = settings.url;
         state.replaceChildren(link);
       } else if (settings.mode === 'direct') {
         state.hidden = true;
@@ -35,10 +103,7 @@
         throw new Error();
       }
     } catch {
-      const link = document.createElement('a');
-      link.href = 'mailto:info@cesinternacional.com?subject=Programa%20CORLAFC%202027';
-      link.textContent = 'info@cesinternacional.com';
-      state.replaceChildren('El formulario no está disponible en este momento. Para consultar el programa, escríbenos a ', link, '.');
+      // La solicitud por correo del HTML también funciona sin JavaScript o sin Microsoft 365.
     }
   }
   loadForm();

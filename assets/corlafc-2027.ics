@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CESI Internacional//CORLAFC 2027//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:corlafc-2027@corlafc.com
+DTSTAMP:20261218T000000Z
+DTSTART;VALUE=DATE:20270617
+DTEND;VALUE=DATE:20270621
+SUMMARY:XIII CORLAFC 2027
+LOCATION:W Punta Cana\, Uvero Alto\, República Dominicana
+DESCRIPTION:Congreso Regional contra Lavado de Activos\, Fraude y
+  Corrupción.\nhttps://www.corlafc.com/
+URL:https://www.corlafc.com/
+END:VEVENT
+END:VCALENDAR

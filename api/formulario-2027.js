@@ -11,6 +11,9 @@ module.exports = function formulario(req, res) {
   const unavailable = () => res.status(503).json({ error: 'unavailable' });
   const keys = ['MS365_TENANT_ID', 'MS365_CLIENT_ID', 'MS365_CLIENT_SECRET',
     'CORLAFC_2027_SITE_ID', 'CORLAFC_2027_LIST_ID', 'CORLAFC_2027_MAILBOX'];
+  if (!keys.some(k => env[k]?.trim()) && !env.CORLAFC_2027_FORM_URL) {
+    return res.status(200).json({ mode: 'email' });
+  }
   if (!keys.every(k => env[k]?.trim())) return unavailable();
   if (env.CORLAFC_2027_FORM_URL) {
     let url;
